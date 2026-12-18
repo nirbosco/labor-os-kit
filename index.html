@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LABOR-OS — מדריך ההתקנה וההקמה</title>
+<style>
+  :root{
+    --ink:#1c2333; --ink-soft:#4a5468; --paper:#f8f7f3; --card:#ffffff;
+    --accent:#1d4e89; --accent-soft:#e3ecf6; --warn-bg:#fdf3e3; --warn-edge:#d9a13c;
+    --line:#e3e0d6; --code-bg:#1c2333; --code-ink:#e8ecf4; --done:#1d4e89;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  body{font-family:-apple-system,"Segoe UI","Heebo",Arial,sans-serif; background:var(--paper); color:var(--ink); line-height:1.8}
+  .wrap{max-width:840px; margin:0 auto; padding:0 24px}
+
+  header.hero{background:linear-gradient(160deg,#122a4a 0%,#1d4e89 65%,#2d6cb0 100%); color:#fff; padding:70px 0 56px; text-align:center}
+  .hero .kicker{display:inline-block; background:rgba(255,255,255,.14); border-radius:999px; padding:4px 18px; font-size:.9rem; margin-bottom:18px}
+  .hero h1{font-size:2.6rem; line-height:1.2; margin-bottom:14px}
+  .hero p.sub{font-size:1.15rem; opacity:.93; max-width:620px; margin:0 auto 28px}
+  .hero .meta{display:flex; gap:26px; justify-content:center; flex-wrap:wrap; font-size:.95rem; opacity:.9; margin-bottom:32px}
+  .btn{display:inline-block; background:#fff; color:var(--accent); font-weight:700; font-size:1.1rem; padding:14px 36px; border-radius:12px; text-decoration:none; box-shadow:0 6px 18px rgba(0,0,0,.18); transition:transform .15s}
+  .btn:hover{transform:translateY(-2px)}
+  .hero small{display:block; margin-top:12px; opacity:.75}
+
+  section{padding:50px 0}
+  section h2{font-size:1.7rem; margin-bottom:8px}
+  section p.lead{color:var(--ink-soft); margin-bottom:24px; max-width:680px}
+  .divider{border:none; border-top:1px solid var(--line)}
+
+  .card{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:24px 28px; margin-bottom:18px}
+  .warn{background:var(--warn-bg); border-right:5px solid var(--warn-edge); border-radius:10px; padding:14px 20px; margin:14px 0}
+  .note{background:var(--accent-soft); border-right:5px solid var(--accent); border-radius:10px; padding:14px 20px; margin:14px 0}
+  .success{color:var(--done); font-weight:600; margin-top:10px}
+
+  .step{display:flex; gap:20px; margin-bottom:18px}
+  .step .num{flex:0 0 46px; height:46px; border-radius:50%; background:var(--accent); color:#fff; font-weight:800; font-size:1.25rem; display:flex; align-items:center; justify-content:center; margin-top:4px}
+  .step .body{flex:1}
+  .step h3{font-size:1.25rem; margin-bottom:6px}
+  .step .time{font-size:.85rem; color:var(--accent); font-weight:700; margin-right:8px; white-space:nowrap}
+
+  pre{background:var(--code-bg); color:var(--code-ink); border-radius:10px; padding:14px 18px; direction:ltr; text-align:left; overflow-x:auto; font-size:.92rem; margin:12px 0; font-family:"SF Mono",Consolas,monospace}
+  code.inline{background:#ece8dc; border-radius:5px; padding:1px 7px; font-size:.92em; font-family:"SF Mono",Consolas,monospace; direction:ltr; unicode-bidi:embed}
+  .prompt{background:#fff; border:2px dashed var(--accent); border-radius:10px; padding:13px 18px; font-weight:600; margin:12px 0}
+  .prompt::before{content:"✏️ כותבים בשיחה:"; display:block; font-size:.8rem; color:var(--accent); font-weight:700; margin-bottom:4px}
+  .path{background:#ece8dc; border-radius:8px; padding:10px 16px; font-weight:600; margin:10px 0; font-size:.95rem}
+
+  .os{display:flex; gap:10px; margin:10px 0 4px}
+  .os button{border:1px solid var(--line); background:#fff; border-radius:8px 8px 0 0; padding:8px 22px; font-size:1rem; cursor:pointer; font-family:inherit}
+  .os button.on{background:var(--accent); color:#fff; border-color:var(--accent); font-weight:700}
+  .ospane{display:none; border:1px solid var(--line); border-radius:0 10px 10px 10px; padding:16px 20px; background:#fff}
+  .ospane.on{display:block}
+
+  ul.plain{list-style:none}
+  ul.plain li{padding:8px 0; border-bottom:1px dashed var(--line)}
+  ul.plain li:last-child{border-bottom:none}
+  ol.sub{margin:8px 24px 8px 0; padding-right:8px}
+  ol.sub li{margin-bottom:8px}
+
+  .check{display:flex; align-items:flex-start; gap:12px; padding:10px 0; border-bottom:1px dashed var(--line); cursor:pointer}
+  .check:last-child{border-bottom:none}
+  .check input{width:21px; height:21px; margin-top:5px; accent-color:var(--done); cursor:pointer}
+  .check.done span{color:var(--ink-soft); text-decoration:line-through}
+  .progress{height:10px; background:#e9e5d9; border-radius:999px; overflow:hidden; margin:6px 0 18px}
+  .progress div{height:100%; width:0; background:var(--done); transition:width .3s}
+
+  table{width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); border-radius:12px; overflow:hidden}
+  th,td{padding:12px 16px; text-align:right; border-bottom:1px solid var(--line); font-size:.97rem}
+  th{background:var(--accent-soft); font-weight:700}
+  tr:last-child td{border-bottom:none}
+
+  .teams{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; margin-top:8px}
+  .team{background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px 18px}
+  .team h4{color:var(--accent); margin-bottom:4px; font-size:1.05rem}
+  .team p{font-size:.9rem; color:var(--ink-soft)}
+
+  details{background:#fff; border:1px solid var(--line); border-radius:10px; margin-bottom:10px}
+  details summary{padding:14px 18px; font-weight:700; cursor:pointer; list-style:none}
+  details summary::before{content:"+"; margin-left:10px; color:var(--accent); font-weight:800}
+  details[open] summary::before{content:"–"}
+  details .inner{padding:0 18px 16px; color:var(--ink-soft)}
+
+  footer{background:var(--ink); color:#ccd4e2; padding:36px 0; text-align:center; font-size:.95rem}
+  footer .v{opacity:.65; display:block; margin-top:8px; font-size:.85rem}
+  @media (max-width:560px){ .hero h1{font-size:2rem} th,td{padding:9px 10px; font-size:.88rem} }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="kicker">המרת תוכניות לימודים · מגמות מקצועיות · משרד העבודה</span>
+    <h1>LABOR-OS</h1>
+    <p class="sub">צוות של שבעה סוכני AI שממיר תוכניות לימודים של מגמות מקצועיות מהפורמט הישן לחדש, ומכין אותן לאישור מומחה תוכן — משלב החילוץ ועד ייצוא ה-Word.</p>
+    <div class="meta">
+      <span>ההתקנה: כ-30 דקות</span>
+      <span>הקורפוס יורד ברקע</span>
+      <span>מק וּווינדוס</span>
+    </div>
+    <a class="btn" href="LABOR-OS-starter.zip" download>הורדת המערכת (ZIP)</a>
+    <small>קובץ אחד, כ-2MB. חומרי הייחוס (כ-760MB) יורדים בנפרד מהדרייב, בשלב 5.</small>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <h2>איך זה עובד</h2>
+    <p class="lead">LABOR-OS היא תיקייה של קבצים: סוכנים, מסלולי עבודה, מפרט הפורמט והדוקטרינה הפדגוגית. מפעילים אותה עם שני כלים: <strong>אובסידיאן</strong>, תוכנת מחברות חינמית שבה רואים את הקבצים, ו-<strong>Claude Code</strong>, שמריץ את הסוכנים. מתקינים את שניהם, פותחים שיחה אחת, ומשם המערכת מובילה.</p>
+    <div class="note">
+      <strong>זה עותק עבודה מלא, לא ערכה ריקה.</strong> החבילה כוללת את הזיכרון (התיקונים שנצברו), את זהות ראש המטה, ואת כל המגמות שכבר בעבודה בתיקיית <code class="inline">output</code>. המחשב החדש ממשיך בדיוק מאיפה שהקודם הפסיק.
+    </div>
+    <div class="note">
+      <strong>חשוב לדעת:</strong> קלוד רואה אך ורק את תיקיית LABOR-OS, ורק כשפותחים שיחה מתוכה. שאר המחשב נשאר מחוץ לתמונה, והקבצים נשארים אצלכם, על המחשב שלכם.
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<section>
+  <div class="wrap">
+    <h2>הצוות שמחכה לכם בפנים</h2>
+    <p class="lead">שבעה סוכנים בארבעה צוותים, ושבעה מסלולי עבודה. כל תוכנית עוברת שני שערי בקרה — שומר הפורמט והמפקח המקצועי — לפני שהיא מגיעה למומחה האנושי.</p>
+    <div class="teams">
+      <div class="team"><h4>מטה</h4><p>אדם (ראש המטה) ושומר הפורמט. ניתוב, סטטוס, ובקרת עמידה במפרט של כל תוכנית.</p></div>
+      <div class="team"><h4>ניתוח</h4><p>המחלץ והחוקר. פירוק התוכנית הישנה לדוח חילוץ, ומחקר משלים: NQF‏, OECD, שוק העבודה.</p></div>
+      <div class="team"><h4>פיתוח</h4><p>מפתח תוכניות הלימודים ומומחה הפדגוגיה וההערכה. כתיבת התוכנית בפורמט החדש, מודולות ותוצרי הערכה.</p></div>
+      <div class="team"><h4>ביקורת</h4><p>המפקח המקצועי. השער השני: בדיקת דיוק מקצועי ושלמות לפני ההגשה לאישור.</p></div>
+    </div>
+    <table style="margin-top:18px">
+      <tr><th>המסלול</th><th>למה הוא טוב</th></tr>
+      <tr><td>מסלול המרה</td><td>מגמה אחת מהפורמט הישן לחדש, שלב אחר שלב</td></tr>
+      <tr><td>בנייה מאפס</td><td>תוכנית חדשה כשאין מקור ישן</td></tr>
+      <tr><td>מסלול בדיקה</td><td>ביקורת על תוכנית קיימת בלי להמיר אותה</td></tr>
+      <tr><td>מסלול גל</td><td>כמה מגמות במקביל, בקבוצות קטנות</td></tr>
+      <tr><td>מסלול אישור</td><td>ייצוא ל-Word, שליחה למומחה, והטמעת ההערות חזרה</td></tr>
+    </table>
+  </div>
+</section>
+
+<hr class="divider">
+
+<section>
+  <div class="wrap">
+    <h2>לפני שמתחילים</h2>
+    <div class="card">
+      <ul class="plain">
+        <li><strong>מחשב:</strong> מק או ווינדוס עדכניים, וכ-1GB מקום פנוי (רובו לחומרי הייחוס).</li>
+        <li><strong>חשבון קלוד:</strong> נדרש חשבון בתשלום. מתחברים עם אותו חשבון שבו עובדים במחשב הראשי.</li>
+        <li><strong>חשבון גוגל:</strong> חומרי הייחוס יורדים מהדרייב של החשבון המנהל. צריך גישה אליו בשלב 5.</li>
+        <li><strong>מיקום התיקייה:</strong> אל תשמרו את המערכת בתיקייה שמסונכרנת לענן (OneDrive, Google Drive, iCloud). הסנכרון נועל קבצים באמצע עבודה ומשבש אותה. תיקיית Documents שעל המחשב עצמו היא מקום טוב.</li>
+      </ul>
+    </div>
+    <div class="warn">
+      <strong>מחשב אחד פעיל בכל רגע.</strong> העותקים לא מסתנכרנים ביניהם: תיקון שנרשם לזיכרון במחשב אחד לא יגיע לשני. עבדו על מגמה נתונה ממחשב אחד, וכשעוברים מחשב, העבירו את תיקיית <code class="inline">local</code> ואת <code class="inline">output</code> העדכניות (או ארזו ZIP חדש).
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<section>
+  <div class="wrap">
+    <h2>ההתקנה</h2>
+
+    <div class="step">
+      <div class="num">1</div>
+      <div class="body card">
+        <h3>מתקינים את אובסידיאן <span class="time">כ-5 דקות</span></h3>
+        <p>נכנסים אל <a href="https://obsidian.md" target="_blank">obsidian.md</a>, לוחצים על Download ומתקינים כמו כל תוכנה. אובסידיאן חינמית לחלוטין.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="num">2</div>
+      <div class="body card">
+        <h3>פותחים את המערכת <span class="time">כ-3 דקות</span></h3>
+        <ol class="sub">
+          <li>מחלצים את הקובץ שהורדתם: במק לוחצים עליו לחיצה כפולה; בווינדוס לוחצים עליו עם הכפתור הימני ובוחרים Extract All.</li>
+          <li>מעבירים את תיקיית <code class="inline">LABOR-OS</code> שנוצרה אל תיקיית Documents.</li>
+          <li>פותחים את אובסידיאן, בוחרים <strong>Open folder as vault</strong>, ומסמנים את תיקיית <code class="inline">LABOR-OS</code> עצמה.</li>
+        </ol>
+        <p class="success">✔ סימן שהצליח: בצד המסך מופיעה רשימת קבצים, וביניהם START-HERE ו-CLAUDE.</p>
+        <div class="warn"><strong>תקלה נפוצה:</strong> לפעמים החילוץ יוצר תיקייה בתוך תיקייה. אם אתם לא רואים את START-HERE, כנסו פנימה עוד רמה, וגררו את התיקייה הפנימית החוצה אל Documents.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="num">3</div>
+      <div class="body card">
+        <h3>מתקינים את Claude Code <span class="time">כ-7 דקות</span></h3>
+        <p>הדרך הפשוטה: מורידים את היישום מ-<a href="https://claude.com/claude-code" target="_blank">claude.com/claude-code</a>, מתקינים, ומתחברים עם חשבון הקלוד שלכם.</p>
+        <p style="margin-top:8px">מי שמעדיף לעבוד מהטרמינל יכול גם כך:</p>
+        <div class="os">
+          <button class="on" data-os="mac" onclick="setOS('mac')">מק</button>
+          <button data-os="win" onclick="setOS('win')">ווינדוס</button>
+        </div>
+        <div class="ospane on" id="pane-mac">
+          <p>פותחים את היישום Terminal, מדביקים ומאשרים:</p>
+          <pre>curl -fsSL https://claude.ai/install.sh | bash</pre>
+          <p>בסיום סוגרים את הטרמינל, פותחים אותו מחדש, מקלידים <code class="inline">claude</code> ומתחברים דרך הדפדפן.</p>
+        </div>
+        <div class="ospane" id="pane-win">
+          <p>פותחים PowerShell, מדביקים ומאשרים:</p>
+          <pre>irm https://claude.ai/install.ps1 | iex</pre>
+          <p>בסיום סוגרים את החלון, פותחים אותו מחדש, מקלידים <code class="inline">claude</code> ומתחברים דרך הדפדפן.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="num">4</div>
+      <div class="body card">
+        <h3>שיחת היכרות ראשונה <span class="time">כ-3 דקות</span></h3>
+        <p>ב-Claude Code פותחים את תיקיית LABOR-OS (ביישום: File ואז Open Folder; בטרמינל: נכנסים לתיקייה ומקלידים <code class="inline">claude</code>), וכותבים:</p>
+        <div class="prompt">אדם, מה הסטטוס?</div>
+        <p class="success">✔ סימן שהצליח: אדם מזהה את המערכת, סורק את תיקיית output ומדווח על המגמות שכבר בעבודה. זה אומר שהעותק המלא הגיע — כולל הזיכרון.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="num">5</div>
+      <div class="body card">
+        <h3>מורידים את ספריית הייחוס <span class="time">כ-5 דקות עבודה, ההורדה ברקע</span></h3>
+        <p>ספריית הייחוס — NQF‏, OECD, מאסטרי, חניכות, 918 תוכניות הלימודים להמרה, והפונטים הרשמיים — שוקלת כ-760MB ולכן יושבת בדרייב, לא בחבילה. זה קובץ ZIP אחד, ומורידים אותו כמו כל קובץ:</p>
+        <ol class="sub">
+          <li>נכנסים אל <a href="https://drive.google.com/drive/folders/1GFGNV7qn5JA5HRDVZi7fbG6SHmqUnGxU" target="_blank">תיקיית LABOR-OS-kit-corpus בדרייב</a>, מחוברים עם חשבון הגוגל המנהל.</li>
+          <li>מורידים את הקובץ <code class="inline">LABOR-OS-corpus.zip</code> (לחיצה כפולה, או כפתור ימני ואז Download). ההורדה נמשכת כמה דקות — אפשר להמשיך בשלב 6 בינתיים.</li>
+          <li>מחלצים את הקובץ שהורדתם (לחיצה כפולה במק; Extract All בווינדוס).</li>
+          <li>גוררים את <strong>כל מה שחולץ</strong> — תיקיית "מוח תוכניות לימודים" ותיקיות הפונטים שמתחילות ב-OH — אל תוך:</li>
+        </ol>
+        <div class="path">LABOR-OS ← core ← brain</div>
+        <p>אם המחשב שואל על החלפת תיקיית "מוח תוכניות לימודים" הקיימת (הריקה) — מאשרים.</p>
+        <p class="success">✔ סימן שהצליח: בתוך <code class="inline">core/brain/מוח תוכניות לימודים</code> רואים תיקיות כמו NQF‏, oecd ו"מיפוי בינה מלאכותית במגמות".</p>
+        <div class="note"><strong>לא דחוף:</strong> המערכת עובדת גם בלי הספרייה — פשוט אי-אפשר להתחיל המרה של מגמה חדשה עד שהיא במקום. אפשר לדלג ולחזור לכאן אחר כך; התזכורת מחכה בקובץ <code class="inline">DOWNLOAD-CORPUS.md</code> שבתוך התיקייה הריקה.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="num">6</div>
+      <div class="body card">
+        <h3>כלי הייצוא ל-Word <span class="time">כ-7 דקות</span></h3>
+        <div class="warn" style="margin-top:4px"><strong>למי זה נחוץ:</strong> למי שמריץ את מסלול האישור — ייצוא תוכניות ל-Word למומחה התוכן. אפשר לדחות ולחזור לכאן כשמגיעים לשם.</div>
+        <ol class="sub">
+          <li><strong>Node.js:</strong> מורידים את גרסת ה-LTS מ-<a href="https://nodejs.org" target="_blank">nodejs.org</a> ומתקינים כמו כל תוכנה.</li>
+          <li><strong>ספריית docx:</strong> פותחים טרמינל חדש ומריצים:</li>
+        </ol>
+        <pre>npm install -g docx</pre>
+        <ol class="sub" start="3">
+          <li><strong>פייתון 3.12:</strong> במק: <code class="inline">brew install python@3.12</code>. בווינדוס: מורידים מ-<a href="https://www.python.org/downloads/" target="_blank">python.org</a> (גרסה 3.12).</li>
+        </ol>
+        <p style="margin-top:10px"><strong>בודקים שהצליח:</strong></p>
+        <pre>node --version
+python3.12 --version</pre>
+        <p class="success">✔ שתי שורות עם מספרי גרסה (Node בגרסה 20 ומעלה) = צינור הייצוא מוכן. סקריפטי הייצוא עצמם כבר בתוך המערכת, בתיקיית local/tools.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:4px">רגע לפני העבודה: הכול במקום?</h3>
+      <div class="progress"><div id="bar"></div></div>
+      <label class="check"><input type="checkbox" data-k="c1"><span>אובסידיאן פתוחה ואני רואה את קבצי המערכת, ובהם START-HERE</span></label>
+      <label class="check"><input type="checkbox" data-k="c2"><span>אין תיקייה בתוך תיקייה</span></label>
+      <label class="check"><input type="checkbox" data-k="c3"><span>Claude Code מותקן ומחובר לחשבון</span></label>
+      <label class="check"><input type="checkbox" data-k="c4"><span>אדם ענה לסטטוס ודיווח על המגמות שבעבודה</span></label>
+      <label class="check"><input type="checkbox" data-k="c5"><span>חומרי הייחוס ירדו ותיקיית "מוח תוכניות לימודים" מלאה</span></label>
+      <label class="check"><input type="checkbox" data-k="c6"><span>(למסלול האישור) Node, docx ופייתון 3.12 מותקנים</span></label>
+      <p id="ready" style="display:none" class="success">הכול ירוק. אפשר לעבוד. 👇</p>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<section>
+  <div class="wrap">
+    <h2>ומכאן: עבודה אמיתית</h2>
+    <p class="lead">אין כאן שלב הקמה — המערכת כבר מוקמת ומגיעה עם הזיכרון שלה. בוחרים מגמה וממשיכים.</p>
+
+    <div class="step">
+      <div class="num">1</div>
+      <div class="body card">
+        <h3>ממשיכים מגמה שבאמצע <span class="time">מיד</span></h3>
+        <div class="prompt">המשך את [שם המגמה], שלב [השלב הבא]</div>
+        <p>אדם קורא קודם את כל קבצי הפרויקט ב-output וממשיך מהנקודה המדויקת. לא זוכרים איפה עצרתם? "אדם, מה הסטטוס?" מדווח על כל מגמה ועל הצעד הבא שלה.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="num">2</div>
+      <div class="body card">
+        <h3>או מתחילים מגמה חדשה</h3>
+        <div class="prompt">תמיר את [שם המגמה]</div>
+        <p>המערכת תאתר את תוכנית המקור בקורפוס, תפתח תיקיית פרויקט ב-output ותתחיל את צינור ההמרה: חילוץ, מחקר, פיתוח, ושני שערי הבקרה. בסוף כל שלב פותחים שיחה חדשה — אדם יגיד מתי.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<section>
+  <div class="wrap">
+    <h2>פקודות לכל יום</h2>
+    <table>
+      <tr><th>כותבים</th><th>מה מתקבל</th></tr>
+      <tr><td>"אדם, מה הסטטוס?"</td><td>תמונת מצב של כל המגמות והצעד הבא בכל אחת</td></tr>
+      <tr><td>"תמיר את [מגמה]"</td><td>פתיחת צינור המרה מלא למגמה</td></tr>
+      <tr><td>"המשך את [מגמה], שלב [X]"</td><td>המשך מדויק מנקודת העצירה</td></tr>
+      <tr><td>"תבדוק את [תוכנית]"</td><td>ביקורת על תוכנית קיימת</td></tr>
+      <tr><td>"תכין לאישור" / "תייצא ל-Word"</td><td>קובץ Word רשמי למומחה התוכן</td></tr>
+      <tr><td>"חזרו הערות מהמומחה"</td><td>הטמעת ההערות חזרה לקבצי המקור</td></tr>
+      <tr><td>"סגור את הלופ"</td><td>רפלקציה קצרה שנרשמת לזיכרון</td></tr>
+    </table>
+    <div class="card" style="margin-top:18px">
+      <h3 style="margin-bottom:6px">וכללי הבית ששומרים על הסדר</h3>
+      <ul class="plain">
+        <li><strong>שלב חדש, שיחה חדשה.</strong> כל מה שחשוב נשמר בקבצים, ולכן עדיף לפתוח שיחה נקייה לכל שלב.</li>
+        <li><strong>המסמך הוא החוזה.</strong> הסוכנים עובדים מול דוח החילוץ והפורמט, לא מזיכרון שיחה.</li>
+        <li><strong>אמת לפני שלמות.</strong> לא ממציאים תוכן מקצועי. פער מסומן <code class="inline">[דורש מומחה]</code> או <code class="inline">[לאימות]</code>.</li>
+        <li><strong>שני שערים לפני האדם.</strong> שומר הפורמט ואז המפקח המקצועי, על כל תוכנית, תמיד.</li>
+        <li><strong>האישור הסופי בידי אדם.</strong> המערכת מכינה וממליצה; מומחה התוכן מאשר.</li>
+        <li><strong>מקור האמת הוא ה-markdown.</strong> ה-Word הוא ייצוג לאישור; כל הערה מוטמעת חזרה לקבצים.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<section>
+  <div class="wrap">
+    <h2>משהו נתקע?</h2>
+    <p class="lead">שלושה צעדים פותרים את רוב התקלות: לפתוח שיחה חדשה, להפעיל מחדש את התוכנה, להפעיל מחדש את המחשב. אם זה לא עזר:</p>
+    <details><summary>קלוד לא מזהה את המערכת</summary><div class="inner">כנראה שהשיחה נפתחה מתיקייה אחרת. ודאו שהתיקייה הפתוחה ב-Claude Code היא LABOR-OS עצמה, זאת שבתוכה יושב הקובץ CLAUDE.md, ולא התיקייה שמעליה.</div></details>
+    <details><summary>אובסידיאן נפתחת ריקה</summary><div class="inner">נבחרה תיקייה שגויה. סוגרים את הכספת (Manage vaults), בוחרים שוב Open folder as vault, ומסמנים את התיקייה שבה רואים את START-HERE ישירות.</div></details>
+    <details><summary>סוכן לא מוצא חומר ייחוס או תוכנית מקור</summary><div class="inner">כנראה שספריית הייחוס עוד לא ירדה (שלב 5). בודקים שתיקיית "מוח תוכניות לימודים" שבתוך core/brain אינה ריקה, ושהתוכן שחולץ נגרר לתוכה ולא נשאר בתיקיית ההורדות. שימו לב שלא נוצרה תיקייה בתוך תיקייה ("מוח תוכניות לימודים" בתוך "מוח תוכניות לימודים").</div></details>
+    <details><summary>הדרייב לא נותן לפתוח את התיקייה או להוריד</summary><div class="inner">מוודאים שאתם מחוברים בדפדפן לחשבון הגוגל המנהל — זה שהתיקייה שייכת לו. אם מחוברים לכמה חשבונות במקביל, פותחים את הקישור בחלון גלישה בסתר ומתחברים רק עם החשבון הנכון.</div></details>
+    <details><summary>הייצוא ל-Word נכשל</summary><div class="inner">בודקים ששלב 6 הושלם: <code class="inline">node --version</code> מחזיר 20 ומעלה, <code class="inline">npm ls -g docx</code> מוצא את הספרייה, ו-<code class="inline">python3.12 --version</code> עונה. אם Word מסרב לפתוח את הקובץ, מריצים עליו את local/tools/fix_docx.py — אדם יודע לעשות את זה לבד אם מבקשים.</div></details>
+    <details><summary>ההתקנה בטרמינל נכשלת או שכתוב "פקודה לא מוכרת"</summary><div class="inner">קודם כול סוגרים את הטרמינל ופותחים אותו מחדש; ההתקנה נקלטת רק בחלון חדש. במק מוודאים שעובדים ב-Terminal, בווינדוס ב-PowerShell (לא CMD).</div></details>
+    <details><summary>אדם שכח דברים או עונה מוזר</summary><div class="inner">שיחות ארוכות מאוד מאבדות חדות. פותחים שיחה חדשה: כל מה שחשוב כתוב בקבצים, ולכן שום דבר לא אובד. ואם תיקנתם אותו על אותה טעות פעמיים, כתבו לו: "תרשום את התיקון הזה בזיכרון".</div></details>
+    <div class="note" style="margin-top:18px"><strong>עדיין תקועים?</strong> פנו למנהל המערכת ושלחו שני דברים: צילום מסך של השגיאה וצילום של התיקייה הפתוחה. עם שניהם אפשר לעזור מהר.</div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    LABOR-OS · מערכת ההמרה של תוכניות הלימודים · מגמות מקצועיות, משרד העבודה
+    <span class="v">גרסה 1.0 · עותק עבודה מלא: הליבה, הזיכרון וכל המגמות שבעבודה · הקורפוס יורד בנפרד מהדרייב</span>
+  </div>
+</footer>
+
+<script>
+function setOS(os){
+  document.querySelectorAll('.os button[data-os]').forEach(b=>b.classList.toggle('on', b.dataset.os===os));
+  ['mac','win'].forEach(o=>document.getElementById('pane-'+o).classList.toggle('on', o===os));
+}
+const boxes=document.querySelectorAll('.check input');
+function refresh(){
+  let done=0;
+  boxes.forEach(b=>{ b.closest('.check').classList.toggle('done', b.checked); if(b.checked) done++; });
+  document.getElementById('bar').style.width=(done/boxes.length*100)+'%';
+  document.getElementById('ready').style.display = done===boxes.length ? 'block':'none';
+}
+boxes.forEach(b=>{
+  try{ b.checked = localStorage.getItem('labor-'+b.dataset.k)==='1'; }catch(e){}
+  b.addEventListener('change',()=>{ try{ localStorage.setItem('labor-'+b.dataset.k, b.checked?'1':'0'); }catch(e){} refresh(); });
+});
+refresh();
+</script>
+</body>
+</html>
